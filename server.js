@@ -22,7 +22,7 @@ const JWT_SECRET = process.env.JWT_SECRET || "CHANGE_THIS_SECRET_BEFORE_PRODUCTI
 const TWO_FACTOR_CODE_TTL_MS = process.env.NODE_ENV === "test" ? Math.max(50, Number(process.env.TWO_FACTOR_CODE_TTL_MS) || 5 * 60 * 1000) : 5 * 60 * 1000;
 const TWO_FACTOR_RESEND_COOLDOWN_MS = process.env.NODE_ENV === "test" ? Math.max(50, Number(process.env.TWO_FACTOR_RESEND_COOLDOWN_MS) || 60 * 1000) : 60 * 1000;
 const TWO_FACTOR_MAX_ATTEMPTS = 5;
-const dataDir = process.env.DATA_DIR || path.join(__dirname, "data");
+const dataDir = process.env.DATA_DIR || (process.env.VERCEL ? path.join("/tmp", "amahle-invoice-solutions") : path.join(__dirname, "data"));
 const dataFile = path.join(dataDir, "data.json");
 const TYPES = {
   invoice: { label: "Invoice", prefix: "INV" },
@@ -836,4 +836,9 @@ app.post("/api/invoices/:id/payment", auth, (req, res) => {
 
 app.get(["/payment/success", "/payment/cancelled"], (req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
 app.get("*", (req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
-app.listen(PORT, () => console.log("Amahle Invoice Solutions running at http://localhost:" + PORT));
+
+if (require.main === module) {
+  app.listen(PORT, () => console.log("Amahle Invoice Solutions running at http://localhost:" + PORT));
+}
+
+module.exports = app;
