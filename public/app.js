@@ -116,6 +116,16 @@ async function login() {
     beginTwoFactorVerification(data);
   } catch (error) { toast(error.message); }
 }
+async function continueAsDemo() {
+  try {
+    const data = await api("/api/auth/demo", { method: "POST" });
+    token = data.token;
+    localStorage.setItem("amahle_token", token);
+    user = data.user;
+    await startApp();
+    toast("Demo workspace loaded. Changes are disabled.");
+  } catch (error) { toast(error.message); }
+}
 async function verifyTwoFactorLogin() {
   const code = $("twoFactorCode").value;
   if (!/^\d{6}$/.test(code)) { $("twoFactorMessage").textContent = "Enter the 6-digit security code."; return; }
@@ -150,6 +160,7 @@ async function boot() {
 async function startApp() {
   $("authScreen").classList.add("hidden"); $("app").classList.remove("hidden");
   user = await api("/api/me");
+  document.body.classList.toggle("demo-mode", Boolean(user.demo));
   $("userName").textContent = user.name.split(" ")[0] || "there";
   $("topbarBusiness").textContent = user.business.businessName || "Amahle workspace";
   $("todayLabel").textContent = new Intl.DateTimeFormat("en-ZA", { weekday: "long", day: "numeric", month: "long" }).format(new Date());

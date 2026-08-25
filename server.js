@@ -19,6 +19,9 @@ loadEnvironmentFile();
 const app = express();
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || "CHANGE_THIS_SECRET_BEFORE_PRODUCTION";
+const IS_VERCEL_DEMO = Boolean(process.env.VERCEL) && process.env.DEMO_MODE !== "false";
+const DEMO_USER_ID = 1;
+const DEMO_EMAIL = "demo@amahle.example";
 const TWO_FACTOR_CODE_TTL_MS = process.env.NODE_ENV === "test" ? Math.max(50, Number(process.env.TWO_FACTOR_CODE_TTL_MS) || 5 * 60 * 1000) : 5 * 60 * 1000;
 const TWO_FACTOR_RESEND_COOLDOWN_MS = process.env.NODE_ENV === "test" ? Math.max(50, Number(process.env.TWO_FACTOR_RESEND_COOLDOWN_MS) || 60 * 1000) : 60 * 1000;
 const TWO_FACTOR_MAX_ATTEMPTS = 5;
@@ -66,7 +69,34 @@ const COLLECTIONS = ["users", "customers", "invoices", "invoice_items", "documen
 fs.mkdirSync(dataDir, { recursive: true });
 let db = { users: [], customers: [], invoices: [], invoice_items: [], documents: [], document_items: [], payments: [], sequences: [] };
 const pendingLoginSessions = new Map();
-if (fs.existsSync(dataFile)) {
+function demoDatabase() {
+  const now = new Date();
+  const date = now.toISOString().slice(0, 10);
+  const dueDate = new Date(now);
+  dueDate.setUTCDate(dueDate.getUTCDate() + 7);
+  const quoteDueDate = new Date(now);
+  quoteDueDate.setUTCDate(quoteDueDate.getUTCDate() + 30);
+  const demoUser = {
+    id: DEMO_USER_ID, name: "Amahle Demo", email: DEMO_EMAIL, business_name: "Amahle Demo Studio", phone: "+27 10 555 0100", address: "Cape Town, South Africa", created_at: date + "T09:00:00.000Z",
+    business_settings: { businessName: "Amahle Demo Studio", contactName: "Amahle Demo", email: DEMO_EMAIL, phone: "+27 10 555 0100", address: "Cape Town, South Africa", vatNumber: "", bankName: "", accountName: "", accountNumber: "", branchCode: "", accountType: "", paymentTerms: "Payment due within 7 days.", defaultVatRate: 15, currency: "ZAR", footer: "Thank you for your business.", terms: "", defaultTemplate: "amahle-classic" },
+    subscription: { plan_id: "business", status: "ACTIVE", trial_start_date: date, trial_end_date: date, subscription_start_date: date, next_billing_date: null, cancelled_at: null, billing_history: [] }
+  };
+  const customers = [
+    { id: 1, user_id: DEMO_USER_ID, name: "Lerato Mokoena", company: "Mokoena Creative", email: "lerato@example.test", phone: "+27 10 555 0101", address: "Johannesburg, South Africa", created_at: date + "T09:00:00.000Z" },
+    { id: 2, user_id: DEMO_USER_ID, name: "Sibusiso Dlamini", company: "Dlamini Projects", email: "sibusiso@example.test", phone: "+27 10 555 0102", address: "Durban, South Africa", created_at: date + "T09:00:00.000Z" }
+  ];
+  const documents = [
+    { id: 1, user_id: DEMO_USER_ID, customer_id: 1, type: "invoice", document_number: "INV-0001", issue_date: date, due_date: dueDate.toISOString().slice(0, 10), status: "ISSUED", template: "amahle-classic", currency: "ZAR", vat_rate: 15, subtotal_cents: 800000, discount_cents: 0, vat_cents: 120000, total_cents: 920000, amount_paid_cents: 0, notes: "Sample invoice for demonstration only.", terms: "", payment_terms: "Payment due within 7 days.", show_pricing: true, customer_snapshot: { name: customers[0].name, company: customers[0].company, email: customers[0].email, phone: customers[0].phone, address: customers[0].address }, business_snapshot: demoUser.business_settings, created_at: date + "T09:00:00.000Z", updated_at: date + "T09:00:00.000Z" },
+    { id: 2, user_id: DEMO_USER_ID, customer_id: 2, type: "quotation", document_number: "QUO-0001", issue_date: date, due_date: quoteDueDate.toISOString().slice(0, 10), status: "ISSUED", template: "amahle-edge", currency: "ZAR", vat_rate: 15, subtotal_cents: 1250000, discount_cents: 0, vat_cents: 187500, total_cents: 1437500, amount_paid_cents: 0, notes: "Sample quotation for demonstration only.", terms: "", payment_terms: "", show_pricing: true, customer_snapshot: { name: customers[1].name, company: customers[1].company, email: customers[1].email, phone: customers[1].phone, address: customers[1].address }, business_snapshot: demoUser.business_settings, created_at: date + "T09:00:00.000Z", updated_at: date + "T09:00:00.000Z" }
+  ];
+  return { users: [demoUser], customers, invoices: [], invoice_items: [], documents, document_items: [
+    { id: 1, document_id: 1, type: "invoice", description: "Brand design services", quantity: 1, unit_price_cents: 800000, discount: 0, line_subtotal_cents: 800000, discount_cents: 0, line_total_cents: 800000 },
+    { id: 2, document_id: 2, type: "quotation", description: "Website content package", quantity: 1, unit_price_cents: 1250000, discount: 0, line_subtotal_cents: 1250000, discount_cents: 0, line_total_cents: 1250000 }
+  ], payments: [], sequences: [{ id: 1, user_id: DEMO_USER_ID, type: "invoice", next_number: 2 }, { id: 2, user_id: DEMO_USER_ID, type: "quotation", next_number: 2 }] };
+}
+if (IS_VERCEL_DEMO) {
+  db = demoDatabase();
+} else if (fs.existsSync(dataFile)) {
   try { db = JSON.parse(fs.readFileSync(dataFile, "utf8")); } catch { /* retain the safe default database */ }
 }
 
@@ -457,7 +487,7 @@ function requireActiveSubscription(req, res, next) {
 }
 function publicUser(user) {
   const settings = business(user);
-  return { id: user.id, name: user.name, email: user.email, businessName: settings.businessName, phone: settings.phone, address: settings.address, business: settings, subscription: publicSubscription(user) };
+  return { id: user.id, name: user.name, email: user.email, businessName: settings.businessName, phone: settings.phone, address: settings.address, business: settings, subscription: publicSubscription(user), demo: IS_VERCEL_DEMO && user.id === DEMO_USER_ID };
 }
 function listDocuments(userId, type) {
   return db.documents.filter((item) => item.user_id === userId && (!type || item.type === type)).sort((a, b) => b.id - a.id).map((item) => presentDocument(item));
@@ -515,10 +545,22 @@ async function validatePayfastSource(rawBody, config) {
 app.use(express.json({ limit: "2mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
+app.use("/api", (req, res, next) => {
+  if (IS_VERCEL_DEMO && req.method !== "GET" && req.method !== "HEAD" && req.path !== "/auth/demo") return res.status(403).json({ error: "This shared demonstration is read-only." });
+  next();
+});
+
 app.use("/api/dashboard", auth, requireActiveSubscription);
 app.use("/api/customers", auth, requireActiveSubscription);
 app.use("/api/documents", auth, requireActiveSubscription);
 app.use("/api/invoices", auth, requireActiveSubscription);
+
+app.post("/api/auth/demo", (req, res) => {
+  if (!IS_VERCEL_DEMO) return res.status(404).json({ error: "Demo access is unavailable." });
+  const demoUser = find(db.users, DEMO_USER_ID);
+  const token = jwt.sign({ type: "authenticated", id: DEMO_USER_ID, email: DEMO_EMAIL, demo: true }, JWT_SECRET, { expiresIn: "8h" });
+  res.json({ token, user: publicUser(demoUser) });
+});
 
 app.post("/api/auth/register", async (req, res) => {
   const name = text(req.body.name, 160), email = text(req.body.email, 160).toLowerCase(), password = String(req.body.password || ""), businessName = text(req.body.businessName, 160);

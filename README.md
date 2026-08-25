@@ -35,4 +35,17 @@ The application data is stored in:
 
 `data/data.json`
 
+## Deploy To Vercel
+
+The repository includes `vercel.json`, so import the repository into Vercel as an existing Node.js project. Do not set a build command or output directory. Add these environment variables in Vercel before deploying:
+
+```text
+JWT_SECRET=<a-long-random-secret>
+APP_URL=https://<your-vercel-domain>
+```
+
+For live two-factor email delivery, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_SECURE`, and `EMAIL_FROM` instead of `EMAIL_MODE=console`. To enable PayFast, also add `PAYFAST_MODE`, `PAYFAST_MERCHANT_ID`, `PAYFAST_MERCHANT_KEY`, and `PAYFAST_PASSPHRASE`.
+
+By default, a Vercel deployment runs as a read-only demonstration. It serves only hard-coded fictional sample records, offers a passwordless `Continue as Demo` option, and does not read, expose, or write the local `data/data.json` records. Payment checkout, registration, settings changes, and document changes are disabled in this mode. Set `DEMO_MODE=false` only after moving the app to a managed database and configuring the production services.
+
 For a real public commercial launch, the next step is to move this data to PostgreSQL/cloud storage and add HTTPS, email verification, password reset, backups, audit logs, POPIA documents and a payment gateway.

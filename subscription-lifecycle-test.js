@@ -7,7 +7,7 @@ const testDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "amahle-subscription-t
 process.env.DATA_DIR = testDataDir;
 
 let source = fs.readFileSync(path.join(__dirname, "server.js"), "utf8");
-source = source.replace(/app\.listen\(PORT,[\s\S]*$/, "");
+source = source.replace(/if \(require\.main === module\) \{[\s\S]*?\n\}\n\nmodule\.exports = app;/, "module.exports = app;");
 source += `
 const activeUser = { id: 991, created_at: "2026-08-23T00:00:00.000Z" };
 const expiredUser = {
