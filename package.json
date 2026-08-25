@@ -1,0 +1,20 @@
+{
+  "name": "amahle-invoice-solutions",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Amahle Invoice Solutions - working invoicing MVP",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test:subscription": "node subscription-lifecycle-test.js",
+    "test:payfast": "node payfast-sandbox-test.js",
+    "test:2fa": "node two-factor-auth-test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^6.10.1"
+  }
+}

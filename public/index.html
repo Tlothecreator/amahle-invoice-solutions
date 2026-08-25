@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#82C91E">
+  <title>Amahle Invoice Solutions</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="toast" aria-live="polite"></div>
+
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-panel">
+      <div class="auth-art">
+        <img class="auth-marketing-logo" src="/assets/amahle-logo.png" alt="Amahle Invoice Solutions">
+        <div class="promo-copy"><p class="eyebrow">Built for growing South African businesses</p><h1>Every document, beautifully under control.</h1><p>Simplify your invoicing. Create, send and manage your business documents in one place.</p></div>
+        <div class="promo-carousel" aria-label="Amahle promotional adverts">
+          <div class="promo-track">
+            <img class="promo-slide active" src="/assets/1.jpeg" alt="Amahle Invoice Solutions promotional advert">
+            <img class="promo-slide" src="/assets/2.jpeg" alt="Amahle Invoice Solutions promotional advert">
+            <img class="promo-slide" src="/assets/3.jpeg" alt="Amahle Invoice Solutions promotional advert">
+            <img class="promo-slide" src="/assets/4.jpeg" alt="Amahle Invoice Solutions promotional advert">
+          </div>
+          <button type="button" class="promo-arrow promo-prev" aria-label="Previous advert">‹</button>
+          <button type="button" class="promo-arrow promo-next" aria-label="Next advert">›</button>
+          <div class="promo-dots" aria-label="Choose promotional advert"><button type="button" class="promo-dot active" aria-label="Show advert 1"></button><button type="button" class="promo-dot" aria-label="Show advert 2"></button><button type="button" class="promo-dot" aria-label="Show advert 3"></button><button type="button" class="promo-dot" aria-label="Show advert 4"></button></div>
+        </div>
+      </div>
+      <div class="auth-card">
+        <img class="auth-logo" src="/assets/amahle-logo.png" alt="Amahle Invoice Solutions">
+        <div id="loginForm">
+          <p class="eyebrow">Welcome back</p>
+          <h2>Sign in to Amahle</h2>
+          <p class="auth-intro">Enter your details to access your account.</p>
+          <label>Email<input id="loginEmail" type="email" autocomplete="email" placeholder="you@business.co.za"></label>
+          <label>Password<div class="password-field"><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password"><button type="button" class="password-toggle" onclick="togglePassword('loginPassword', this)" aria-label="Show password">Show</button></div></label>
+          <div class="auth-options"><label class="remember-option"><input type="checkbox">Remember me</label><button type="button" class="link-button" onclick="toast('Password recovery is not available yet.')">Forgot password?</button></div>
+          <button class="btn btn-primary btn-block auth-submit" onclick="login()">Sign in</button>
+          <div class="auth-divider"><span>OR</span></div>
+          <button type="button" class="btn btn-outline btn-block" onclick="showRegister()">Create an account</button>
+        </div>
+        <div id="registerForm" class="hidden">
+          <p class="eyebrow">Start simply</p>
+          <h2>Create your account</h2>
+          <p class="auth-intro">Start managing your business documents with Amahle.</p>
+          <label>Your name<input id="regName" autocomplete="name" placeholder="Your name"></label>
+          <label>Business name<input id="regBusiness" autocomplete="organization" placeholder="Your business"></label>
+          <label>Email<input id="regEmail" type="email" autocomplete="email" placeholder="you@business.co.za"></label>
+          <label>Password<div class="password-field"><input id="regPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters"><button type="button" class="password-toggle" onclick="togglePassword('regPassword', this)" aria-label="Show password">Show</button></div></label>
+          <button class="btn btn-primary btn-block auth-submit" onclick="register()">Create account</button>
+          <p class="form-switch">Already registered? <button class="link-button" onclick="showLogin()">Sign in</button></p>
+        </div>
+        <div id="twoFactorForm" class="hidden">
+          <p class="eyebrow">Security check</p>
+          <h2>Verify your identity</h2>
+          <p class="auth-intro">We sent a 6-digit security code to your registered email.</p>
+          <label>Security code<input id="twoFactorCode" class="two-factor-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" aria-describedby="twoFactorMessage" oninput="sanitizeTwoFactorCode()" placeholder="_ _ _ _ _ _"></label>
+          <button class="btn btn-primary btn-block auth-submit" onclick="verifyTwoFactorLogin()">Verify and continue</button>
+          <div class="two-factor-actions"><button type="button" class="link-button" onclick="resendTwoFactorCode()">Resend code</button><button type="button" class="link-button cancel-login" onclick="cancelTwoFactorLogin()">Cancel login</button></div>
+          <p id="twoFactorMessage" class="two-factor-message" aria-live="polite"></p>
+        </div>
+        <div class="auth-trust"><strong>✓ Secure. Reliable. Professional.</strong><span>Built for South African businesses.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="app" class="app-shell hidden">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand"><img class="brand-logo" src="/assets/amahle-logo.png" alt="Amahle Invoice Solutions"></div>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav>
+        <button class="nav active" data-page="dashboard"><span class="nav-icon">◈</span>Overview</button>
+        <button class="nav" data-page="invoices"><span class="nav-icon">▤</span>Invoices</button>
+        <button class="nav" data-page="quotations"><span class="nav-icon">◇</span>Quotations</button>
+        <button class="nav" data-page="sales-orders"><span class="nav-icon">▥</span>Sales Orders</button>
+        <button class="nav" data-page="delivery-notes"><span class="nav-icon">▱</span>Delivery notes</button>
+        <button class="nav" data-page="receipts"><span class="nav-icon">◫</span>Receipts</button>
+        <button class="nav" data-page="customers"><span class="nav-icon">◎</span>Customers</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="nav" data-page="subscription"><span class="nav-icon">◌</span>Subscription</button>
+        <button class="nav" data-page="settings"><span class="nav-icon">⚙</span>Business settings</button>
+        <button class="logout" onclick="logout()">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" aria-label="Open navigation" onclick="toggleSidebar()">☰</button>
+        <div class="topbar-title"><img class="topbar-logo" src="/assets/amahle-logo.png" alt="Amahle"><span id="topbarSection">Overview</span><small id="topbarBusiness">Amahle workspace</small></div>
+        <div class="topbar-actions requires-subscription">
+          <button class="btn btn-quiet" onclick="openDocumentEditor('quotation')">New quote</button>
+          <button class="btn btn-primary" onclick="openDocumentEditor('invoice')">+ New invoice</button>
+        </div>
+      </header>
+
+      <section id="dashboard" class="page active-page">
+        <div class="page-heading dashboard-heading">
+          <div><p class="eyebrow">Business overview</p><h1>Good to see you, <span id="userName">there</span>.</h1><p class="muted">Your cash flow and documents, at a glance.</p></div>
+          <div class="today-chip" id="todayLabel"></div>
+        </div>
+        <div id="trialWarning" class="trial-warning hidden"></div>
+        <div class="quick-actions">
+          <button onclick="openDocumentEditor('invoice')"><span>＋</span><b>New Invoice</b><small>Bill a customer</small></button>
+          <button onclick="openDocumentEditor('quotation')"><span>◇</span><b>New Quote</b><small>Win new work</small></button>
+          <button onclick="openDocumentEditor('delivery_note')"><span>▱</span><b>Delivery Note</b><small>Record fulfilment</small></button>
+          <button onclick="startPaymentFlow()"><span>◫</span><b>Record Payment</b><small>Create a receipt</small></button>
+        </div>
+        <div class="stats">
+          <article class="stat-card revenue"><span>Revenue collected</span><strong id="statRevenue">R0.00</strong><small>Payments received</small></article>
+          <article class="stat-card"><span>Outstanding</span><strong id="statOutstanding">R0.00</strong><small>Across issued invoices</small></article>
+          <article class="stat-card overdue"><span>Overdue</span><strong id="statOverdue">R0.00</strong><small>Needs follow-up</small></article>
+          <article class="stat-card"><span>Customers</span><strong id="statCustomers">0</strong><small><span id="statInvoices">0</span> invoices issued</small></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel">
+            <div class="panel-head"><div><p class="eyebrow">Latest activity</p><h2>Recent invoices</h2></div><button class="link-button" onclick="navigate('invoices')">View all</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Customer</th><th>Due</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody id="recentInvoices"></tbody></table></div>
+          </article>
+          <article class="panel compact-panel">
+            <div class="panel-head"><div><p class="eyebrow">Pipeline</p><h2>Recent quotes</h2></div><button class="link-button" onclick="navigate('quotations')">View all</button></div>
+            <div id="recentQuotes" class="mini-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="invoices" class="page">
+        <div class="page-heading"><div><p class="eyebrow">Sales documents</p><h1>Invoices</h1><p class="muted">Track what has been billed and paid.</p></div><button class="btn btn-primary" onclick="openDocumentEditor('invoice')">+ New invoice</button></div>
+        <div class="panel"><div class="list-toolbar"><input id="invoiceSearch" oninput="renderDocumentList('invoice')" placeholder="Search invoice or customer"><span id="invoiceCount" class="muted"></span></div><div class="table-wrap"><table><thead><tr><th>Number</th><th>Customer</th><th>Issue date</th><th>Due date</th><th>Total</th><th>Balance</th><th>Status</th><th></th></tr></thead><tbody id="invoiceList"></tbody></table></div></div>
+      </section>
+
+      <section id="quotations" class="page">
+        <div class="page-heading"><div><p class="eyebrow">Sales pipeline</p><h1>Quotations</h1><p class="muted">Create clear proposals and convert accepted work into an invoice.</p></div><button class="btn btn-primary" onclick="openDocumentEditor('quotation')">+ New quote</button></div>
+        <div class="panel"><div class="list-toolbar"><input id="quotationSearch" oninput="renderDocumentList('quotation')" placeholder="Search quote or customer"><span id="quotationCount" class="muted"></span></div><div class="table-wrap"><table><thead><tr><th>Number</th><th>Customer</th><th>Created</th><th>Valid until</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody id="quotationList"></tbody></table></div></div>
+      </section>
+
+      <section id="sales-orders" class="page">
+        <div class="page-heading"><div><p class="eyebrow">Sales workflow</p><h1>Sales Orders</h1><p class="muted">Confirm customer orders and move them through fulfilment.</p></div><button class="btn btn-primary" onclick="openDocumentEditor('sales_order')">+ New Sales Order</button></div>
+        <div class="panel"><div class="list-toolbar"><input id="sales_orderSearch" oninput="renderDocumentList('sales_order')" placeholder="Search Sales Order or customer"><span id="sales_orderCount" class="muted"></span></div><div class="table-wrap"><table><thead><tr><th>Number</th><th>Customer</th><th>Order date</th><th>PO number</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody id="sales_orderList"></tbody></table></div></div>
+      </section>
+
+      <section id="delivery-notes" class="page">
+        <div class="page-heading"><div><p class="eyebrow">Fulfilment</p><h1>Delivery notes</h1><p class="muted">Create a professional record of goods or services delivered.</p></div><button class="btn btn-primary" onclick="openDocumentEditor('delivery_note')">+ Delivery note</button></div>
+        <div class="panel"><div class="list-toolbar"><input id="delivery_noteSearch" oninput="renderDocumentList('delivery_note')" placeholder="Search delivery note or customer"><span id="delivery_noteCount" class="muted"></span></div><div class="table-wrap"><table><thead><tr><th>Number</th><th>Customer</th><th>Date</th><th>Items</th><th>Status</th><th></th></tr></thead><tbody id="delivery_noteList"></tbody></table></div></div>
+      </section>
+
+      <section id="receipts" class="page">
+        <div class="page-heading"><div><p class="eyebrow">Collections</p><h1>Receipts</h1><p class="muted">Record payments and issue professional receipts.</p></div><button class="btn btn-primary" onclick="openDocumentEditor('receipt')">+ New receipt</button></div>
+        <div class="panel"><div class="list-toolbar"><input id="receiptSearch" oninput="renderDocumentList('receipt')" placeholder="Search receipt or customer"><span id="receiptCount" class="muted"></span></div><div class="table-wrap"><table><thead><tr><th>Number</th><th>Received from</th><th>Date</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody id="receiptList"></tbody></table></div></div>
+      </section>
+
+      <section id="customers" class="page">
+        <div class="page-heading"><div><p class="eyebrow">Contacts</p><h1>Customers</h1><p class="muted">Keep your billing relationships organised.</p></div><button class="btn btn-primary" onclick="openCustomerModal()">+ Add customer</button></div>
+        <div class="customer-tools"><input id="customerSearch" oninput="renderCustomers()" placeholder="Search customers"></div>
+        <div id="customerGrid" class="customer-grid"></div>
+      </section>
+
+      <section id="settings" class="page">
+        <div class="page-heading"><div><p class="eyebrow">Your business identity</p><h1>Business settings</h1><p class="muted">These details are captured on every new Amahle document.</p></div></div>
+        <section id="settingsSubscription" class="settings-subscription panel"></section>
+        <div class="settings-layout">
+          <form class="panel settings-form" onsubmit="saveSettings(event)">
+            <div class="panel-head"><div><p class="eyebrow">Brand and contact</p><h2>Business details</h2></div></div>
+            <div class="form-grid">
+              <label>Logo<input id="setLogo" type="file" accept="image/*" onchange="readLogo(this)"><small>Square PNG or JPG works best.</small></label>
+              <div id="logoThumb" class="logo-thumb"><img src="/assets/amahle-logo.png" alt="Amahle Invoice Solutions"></div>
+              <label>Business name<input id="setBusiness"></label>
+              <label>Owner/contact name<input id="setName"></label>
+              <label>Business email<input id="setEmail" type="email"></label>
+              <label>Phone<input id="setPhone"></label>
+              <label class="full-span">Business address<textarea id="setAddress"></textarea></label>
+              <label>VAT registration number<input id="setVatNumber" placeholder="Optional"></label>
+              <label>Currency<select id="setCurrency"><option value="ZAR">ZAR — South African rand</option></select></label>
+            </div>
+            <div class="form-section"><p class="eyebrow">Payment details</p><div class="form-grid">
+              <label>Bank name<input id="setBankName"></label><label>Account holder<input id="setAccountName"></label>
+              <label>Account number<input id="setAccountNumber"></label><label>Branch code<input id="setBranchCode"></label>
+              <label>Account type<input id="setAccountType" placeholder="Current / Cheque"></label><label>Default VAT rate (%)<input id="setDefaultVat" type="number" min="0" max="100" step="0.01"></label>
+              <label class="full-span">Default payment terms<input id="setPaymentTerms"></label>
+            </div></div>
+            <div class="form-section"><p class="eyebrow">Document language</p><div class="form-grid">
+              <label class="full-span">Document footer<input id="setFooter"></label>
+              <label class="full-span">Terms and conditions<textarea id="setTerms"></textarea></label>
+            </div></div>
+            <button class="btn btn-primary">Save business settings</button>
+          </form>
+          <aside class="panel template-side">
+            <p class="eyebrow">Template studio</p><h2>Choose your signature</h2><p class="muted">Each template is original to Amahle and adapts to your business details.</p>
+            <div id="templateChoices" class="template-choices"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="subscription" class="page">
+        <div class="page-heading"><div><p class="eyebrow">Account and billing</p><h1>Subscription</h1><p class="muted">Choose a plan that fits how your business works today.</p></div></div>
+        <div class="subscription-overview">
+          <article class="subscription-plan panel"><div><p class="eyebrow">Current subscription</p><h2 id="subscriptionPlanName">Amahle Starter</h2><p id="subscriptionPrice" class="subscription-price"></p></div><span id="subscriptionStatus" class="status">TRIAL</span><p id="subscriptionBusiness" class="muted"></p><div id="subscriptionDates" class="subscription-dates"></div><button class="btn btn-primary" onclick="openCheckoutModal()">Review current plan</button></article>
+        </div>
+        <section class="plan-selection"><div class="plan-selection-heading"><p class="eyebrow">Choose your plan</p><h2>Simple invoicing plans built for South African businesses.</h2></div><div id="planChoices" class="plan-choices"></div></section>
+        <section class="panel billing-history"><div class="panel-head"><div><p class="eyebrow">Billing history</p><h2>Subscription payments</h2></div></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Plan</th><th>Description</th><th>Amount</th><th>Status</th><th>Reference</th><th>Receipt</th></tr></thead><tbody id="billingHistory"></tbody></table></div></section>
+      </section>
+
+      <section id="subscription-required" class="page"><div class="subscription-required panel"><img src="/assets/amahle-logo.png" alt="Amahle Invoice Solutions"><p class="eyebrow">Subscription required</p><h1>Your Amahle trial has ended.</h1><p>Subscribe to continue managing your business documents. Your existing documents and account data remain safely stored.</p><button class="btn btn-primary" onclick="openCheckoutModal()">Subscribe now</button></div></section>
+    </main>
+  </div>
+
+  <div id="customerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="customerModalTitle">
+    <div class="modal-card small-modal"><button class="close" aria-label="Close" onclick="closeModal('customerModal')">×</button><p class="eyebrow">Customer record</p><h2 id="customerModalTitle">Add customer</h2>
+      <input id="customerId" type="hidden">
+      <label>Name<input id="customerName" placeholder="Customer name"></label>
+      <label>Company<input id="customerCompany" placeholder="Company or organisation"></label>
+      <label>Email<input id="customerEmail" type="email" placeholder="customer@email.com"></label>
+      <label>Phone<input id="customerPhone" placeholder="+27"></label>
+      <label>Billing address<textarea id="customerAddress"></textarea></label>
+      <button class="btn btn-primary btn-block" onclick="saveCustomer()">Save customer</button>
+    </div>
+  </div>
+
+
+  <div id="customerActivityModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="customerActivityTitle">
+    <div class="modal-card activity-modal"><button class="close" aria-label="Close" onclick="closeModal('customerActivityModal')">×</button>
+      <p class="eyebrow">Customer activity</p><h2 id="customerActivityTitle">Customer</h2>
+      <div id="customerActivitySummary" class="activity-summary"></div>
+      <div id="customerActivityList" class="activity-list"></div>
+    </div>
+  </div>
+
+  <div id="editorModal" class="modal editor-modal hidden" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <div class="editor-shell">
+      <div class="editor-toolbar"><div><p id="editorEyebrow" class="eyebrow">New document</p><h2 id="editorTitle">Create invoice</h2></div><button class="close" aria-label="Close" onclick="closeModal('editorModal')">×</button></div>
+      <div class="editor-layout">
+        <form id="documentForm" class="editor-form" onsubmit="submitDocument(event, false)">
+          <input id="documentType" type="hidden">
+          <div class="form-grid">
+            <label>Document number<input id="documentNumber" readonly></label>
+            <label id="documentCustomerLabel">Customer<select id="documentCustomer" onchange="handleCustomerChange()"></select></label>
+            <label id="documentIssueDateLabel">Issue date<input id="documentIssueDate" type="date" onchange="handleIssueDateChange()"></label>
+            <label id="documentDueDateLabel">Due date<input id="documentDueDate" type="date" onchange="updateLivePreview()"></label>
+            <label id="quotationValidityLabel" class="hidden">Quote validity<select id="quotationValidity" onchange="applyQuoteValidity(this.value)"><option value="30">30 days</option><option value="60">60 days</option><option value="90">90 days</option><option value="custom">Custom date</option></select></label>
+            <label id="templateSelectLabel">Template<select id="documentTemplate" onchange="updateLivePreview()"></select></label>
+            <label id="vatRateLabel">VAT rate (%)<input id="documentVatRate" type="number" min="0" max="100" step="0.01" oninput="updateLivePreview()"></label>
+            <label id="purchaseOrderLabel" class="hidden">PO number<input id="purchaseOrderNumber" oninput="updateLivePreview()" placeholder="Optional purchase order number"></label>
+          </div>
+          <div id="receiptFields" class="receipt-form-fields hidden">
+            <label>Linked invoice<select id="receiptInvoice" onchange="handleReceiptInvoiceChange()"></select></label>
+            <div class="receipt-readonly-grid">
+              <label>Invoice total<input id="receiptInvoiceTotal" readonly></label>
+              <label>Current outstanding balance<input id="receiptOutstanding" readonly></label>
+            </div>
+            <label>Amount received<input id="receiptAmount" type="number" min="0.01" step="0.01" oninput="updateReceiptAmount()"></label>
+            <p id="receiptBalanceMessage" class="form-message" aria-live="polite"></p>
+            <label>Payment method<select id="receiptMethod" onchange="updateLivePreview()"><option>EFT</option><option>Cash</option><option>Card</option><option>Bank Deposit</option><option>Other</option></select></label>
+            <label>Payment / reference number<input id="receiptReference" oninput="updateLivePreview()" placeholder="Optional reference"></label>
+          </div>
+          <label id="showPricingWrap" class="check-row"><input id="documentShowPricing" type="checkbox" checked onchange="updateLivePreview()"> Show pricing and totals on this delivery note</label>
+          <div id="lineItemsSection"><div class="line-items-head"><div><p class="eyebrow">Line items</p><h3>What are you billing for?</h3></div><button type="button" class="btn btn-quiet" onclick="addItemRow()">+ Add line</button></div><div id="itemRows"></div></div>
+          <label>Notes<textarea id="documentNotes" oninput="updateLivePreview()" placeholder="A friendly note for your customer."></textarea></label>
+          <label id="documentTermsLabel">Terms and conditions<textarea id="documentTerms" oninput="updateLivePreview()" placeholder="Optional document-specific terms."></textarea></label>
+          <div class="editor-actions"><button type="button" class="btn btn-quiet" id="saveDraftButton" onclick="submitDocument(null, true)">Save draft</button><button class="btn btn-primary" id="createDocumentButton">Create document</button></div>
+        </form>
+        <aside class="preview-column"><div class="preview-bar"><span>Live preview</span><span id="previewDevice">A4</span></div><div id="livePreview" class="preview-frame"></div></aside>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="viewTitle">
+    <div class="modal-card document-view-card"><button class="close" aria-label="Close" onclick="closeModal('viewModal')">×</button><div class="view-actions" id="viewActions"></div><div id="documentPreview"></div></div>
+  </div>
+
+  <div id="paymentModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="paymentTitle">
+    <div class="modal-card small-modal"><button class="close" aria-label="Close" onclick="closeModal('paymentModal')">×</button><p class="eyebrow">Payment received</p><h2 id="paymentTitle">Record payment</h2><input id="paymentDocumentId" type="hidden">
+      <label>Amount (R)<input id="paymentAmount" type="number" min="0.01" step="0.01"></label>
+      <label>Payment date<input id="paymentDate" type="date"></label>
+      <label>Payment method<select id="paymentMethod"><option>EFT</option><option>Cash</option><option>Card</option><option>Bank Deposit</option><option>Other</option></select></label>
+      <label>Payment / reference number<input id="paymentReference" placeholder="Optional reference"></label>
+      <label>Notes<textarea id="paymentNotes" placeholder="Optional note"></textarea></label>
+      <button class="btn btn-primary btn-block" onclick="recordPayment()">Record payment and create receipt</button>
+    </div>
+  </div>
+
+  <div id="checkoutModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <div class="modal-card checkout-modal"><button class="close" aria-label="Close" onclick="closeModal('checkoutModal')">×</button><p class="eyebrow">Checkout preparation</p><h2 id="checkoutTitle">Selected plan</h2><p id="checkoutPrice" class="checkout-price"></p><p class="checkout-frequency">Monthly billing</p><p id="payfastTestMode" class="test-mode hidden">TEST MODE — No real money will be charged.</p><div id="checkoutSummary" class="checkout-summary"></div><button class="btn btn-primary btn-block" onclick="continueToPayment()">Continue to payment</button><p id="checkoutMessage" class="form-message" aria-live="polite"></p></div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
