@@ -1,0 +1,19 @@
+AMAHLE INVOICE SOLUTIONS - VERCEL DEPLOYMENT
+
+This package is ready for Vercel and does not contain your private .env file or local customer database.
+
+1. Upload the contents of this folder to your GitHub repository.
+2. Open https://vercel.com and sign in with GitHub.
+3. Select Add New > Project.
+4. Find the Amahle Invoice Solutions repository and select Import.
+5. Leave Framework Preset as Other.
+6. Leave Build Command and Output Directory empty.
+7. Under Environment Variables add:
+   Name: JWT_SECRET
+   Value: create a long private combination of letters and numbers
+8. Select Deploy.
+9. After deployment, open the Vercel link and select Continue as Demo.
+
+The shared Vercel version uses a safe read-only demo. It has the same design as localhost but does not expose local customers, passwords, invoices, or payment details.
+
+To make accounts, invoices, and payments save permanently online, the next development stage is to connect a hosted database such as PostgreSQL. Vercel cannot permanently save the local data/data.json file.

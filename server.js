@@ -77,22 +77,11 @@ function demoDatabase() {
   const quoteDueDate = new Date(now);
   quoteDueDate.setUTCDate(quoteDueDate.getUTCDate() + 30);
   const demoUser = {
-    id: DEMO_USER_ID, name: "Amahle Demo", email: DEMO_EMAIL, business_name: "Amahle Demo Studio", phone: "+27 10 555 0100", address: "Cape Town, South Africa", created_at: date + "T09:00:00.000Z",
-    business_settings: { businessName: "Amahle Demo Studio", contactName: "Amahle Demo", email: DEMO_EMAIL, phone: "+27 10 555 0100", address: "Cape Town, South Africa", vatNumber: "", bankName: "", accountName: "", accountNumber: "", branchCode: "", accountType: "", paymentTerms: "Payment due within 7 days.", defaultVatRate: 15, currency: "ZAR", footer: "Thank you for your business.", terms: "", defaultTemplate: "amahle-classic" },
+    id: DEMO_USER_ID, name: "Tlotlego", email: DEMO_EMAIL, business_name: "Amahle Invoice Solutions", phone: "", address: "South Africa", created_at: date + "T09:00:00.000Z",
+    business_settings: { businessName: "Amahle Invoice Solutions", contactName: "Tlotlego", email: DEMO_EMAIL, phone: "", address: "South Africa", vatNumber: "", bankName: "", accountName: "", accountNumber: "", branchCode: "", accountType: "", paymentTerms: "Payment due within 7 days.", defaultVatRate: 15, currency: "ZAR", footer: "Thank you for your business.", terms: "", defaultTemplate: "amahle-classic" },
     subscription: { plan_id: "business", status: "ACTIVE", trial_start_date: date, trial_end_date: date, subscription_start_date: date, next_billing_date: null, cancelled_at: null, billing_history: [] }
   };
-  const customers = [
-    { id: 1, user_id: DEMO_USER_ID, name: "Lerato Mokoena", company: "Mokoena Creative", email: "lerato@example.test", phone: "+27 10 555 0101", address: "Johannesburg, South Africa", created_at: date + "T09:00:00.000Z" },
-    { id: 2, user_id: DEMO_USER_ID, name: "Sibusiso Dlamini", company: "Dlamini Projects", email: "sibusiso@example.test", phone: "+27 10 555 0102", address: "Durban, South Africa", created_at: date + "T09:00:00.000Z" }
-  ];
-  const documents = [
-    { id: 1, user_id: DEMO_USER_ID, customer_id: 1, type: "invoice", document_number: "INV-0001", issue_date: date, due_date: dueDate.toISOString().slice(0, 10), status: "ISSUED", template: "amahle-classic", currency: "ZAR", vat_rate: 15, subtotal_cents: 800000, discount_cents: 0, vat_cents: 120000, total_cents: 920000, amount_paid_cents: 0, notes: "Sample invoice for demonstration only.", terms: "", payment_terms: "Payment due within 7 days.", show_pricing: true, customer_snapshot: { name: customers[0].name, company: customers[0].company, email: customers[0].email, phone: customers[0].phone, address: customers[0].address }, business_snapshot: demoUser.business_settings, created_at: date + "T09:00:00.000Z", updated_at: date + "T09:00:00.000Z" },
-    { id: 2, user_id: DEMO_USER_ID, customer_id: 2, type: "quotation", document_number: "QUO-0001", issue_date: date, due_date: quoteDueDate.toISOString().slice(0, 10), status: "ISSUED", template: "amahle-edge", currency: "ZAR", vat_rate: 15, subtotal_cents: 1250000, discount_cents: 0, vat_cents: 187500, total_cents: 1437500, amount_paid_cents: 0, notes: "Sample quotation for demonstration only.", terms: "", payment_terms: "", show_pricing: true, customer_snapshot: { name: customers[1].name, company: customers[1].company, email: customers[1].email, phone: customers[1].phone, address: customers[1].address }, business_snapshot: demoUser.business_settings, created_at: date + "T09:00:00.000Z", updated_at: date + "T09:00:00.000Z" }
-  ];
-  return { users: [demoUser], customers, invoices: [], invoice_items: [], documents, document_items: [
-    { id: 1, document_id: 1, type: "invoice", description: "Brand design services", quantity: 1, unit_price_cents: 800000, discount: 0, line_subtotal_cents: 800000, discount_cents: 0, line_total_cents: 800000 },
-    { id: 2, document_id: 2, type: "quotation", description: "Website content package", quantity: 1, unit_price_cents: 1250000, discount: 0, line_subtotal_cents: 1250000, discount_cents: 0, line_total_cents: 1250000 }
-  ], payments: [], sequences: [{ id: 1, user_id: DEMO_USER_ID, type: "invoice", next_number: 2 }, { id: 2, user_id: DEMO_USER_ID, type: "quotation", next_number: 2 }] };
+  return { users: [demoUser], customers: [], invoices: [], invoice_items: [], documents: [], document_items: [], payments: [], sequences: [] };
 }
 if (IS_VERCEL_DEMO) {
   db = demoDatabase();
