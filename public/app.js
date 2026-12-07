@@ -241,6 +241,8 @@ async function openCheckoutModal(planId) {
     $("checkoutSummary").innerHTML = `<p><span>Monthly subscription</span><b>${money(checkout.subtotal, checkout.plan.currency)}</b></p><p><span>VAT (${checkout.vat_rate}%)</span><b>${money(checkout.vat, checkout.plan.currency)}</b></p><p class="grand-total"><span>Total</span><b>${money(checkout.total, checkout.plan.currency)}</b></p>`;
     $("checkoutMessage").textContent = "";
     selectedCheckoutPlanId = checkout.plan.id;
+    $("starterPayShap").open = false;
+    $("starterPayShap").classList.toggle("hidden", checkout.plan.id !== "starter" || checkout.total !== 149);
     $("payfastTestMode").classList.toggle("hidden", subscriptionInfo.subscription.payfast_mode !== "sandbox");
     $("checkoutModal").classList.remove("hidden");
   } catch (error) { toast(error.message); }

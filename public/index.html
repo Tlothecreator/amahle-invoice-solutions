@@ -282,7 +282,13 @@
   </div>
 
   <div id="checkoutModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
-    <div class="modal-card checkout-modal"><button class="close" aria-label="Close" onclick="closeModal('checkoutModal')">×</button><p class="eyebrow">Checkout preparation</p><h2 id="checkoutTitle">Selected plan</h2><p id="checkoutPrice" class="checkout-price"></p><p class="checkout-frequency">Monthly billing</p><p id="payfastTestMode" class="test-mode hidden">TEST MODE — No real money will be charged.</p><div id="checkoutSummary" class="checkout-summary"></div><button class="btn btn-primary btn-block" onclick="continueToPayment()">Continue to payment</button><p id="checkoutMessage" class="form-message" aria-live="polite"></p></div>
+    <div class="modal-card checkout-modal"><button class="close" aria-label="Close" onclick="closeModal('checkoutModal')">×</button><p class="eyebrow">Checkout preparation</p><h2 id="checkoutTitle">Selected plan</h2><p id="checkoutPrice" class="checkout-price"></p><p class="checkout-frequency">Monthly billing</p><p id="payfastTestMode" class="test-mode hidden">PayFast checkout is in test mode.</p><div id="checkoutSummary" class="checkout-summary"></div><button class="btn btn-primary btn-block" onclick="continueToPayment()">Continue to PayFast</button>
+      <details id="starterPayShap" class="hidden">
+        <summary>Pay R149 manually with PayShap</summary>
+        <p>In your banking app, choose PayShap and enter the Absa ShapID <strong>210 0023 7234</strong>. Check that the recipient is <strong>Amalwandle Investments (Pty) Ltd</strong>.</p>
+        <p>This is a real bank transfer. Send R149 for one month of Amahle Starter. Keep your payment reference so the Amahle team can match the transfer to your subscription. Pay again manually each month.</p>
+      </details>
+      <p id="checkoutMessage" class="form-message" aria-live="polite"></p></div>
   </div>
 
   <script src="/app.js"></script>
